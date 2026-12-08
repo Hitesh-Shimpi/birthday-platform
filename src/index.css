@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-handwriting: "Caveat", cursive;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #09070d;
+    color: #f5efe6;
+    overflow-x: hidden;
+  }
+}
+
+@keyframes candle-flicker {
+  0%, 100% {
+    transform: scale(1) rotate(-1deg);
+    opacity: 0.96;
+  }
+  25% {
+    transform: scale(1.04, 0.96) rotate(1.5deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.97, 1.05) rotate(-1.5deg);
+    opacity: 0.92;
+  }
+  75% {
+    transform: scale(1.03, 0.98) rotate(1deg);
+    opacity: 0.98;
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  65% {
+    transform: translateY(-48px) translateX(8px) scale(1.35);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-88px) translateX(-6px) scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes knife-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1%, -1%, 0);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow:
+      0 8px 30px rgba(212, 175, 55, 0.28),
+      0 0 0 0 rgba(243, 215, 138, 0.35),
+      inset 0 1px 0 rgba(255, 250, 232, 0.6);
+  }
+  50% {
+    box-shadow:
+      0 12px 38px rgba(212, 175, 55, 0.45),
+      0 0 24px 2px rgba(243, 215, 138, 0.28),
+      inset 0 1px 0 rgba(255, 250, 232, 0.75);
+  }
+}
+
+@keyframes twinkle-star {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15) rotate(12deg);
+  }
+}
+
+@keyframes bokeh-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0) scale(1.12);
+    opacity: 0.58;
+  }
+}
+
+@keyframes balloon-rise {
+  0% {
+    transform: translate3d(0, 112vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(16px, 44vh, 0) rotate(3deg);
+    opacity: 0.52;
+  }
+  90% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(-12px, -24vh, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-float {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(18px, 108vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bulb-glow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes gift-breathe {
+  0%, 100% {
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(212, 175, 55, 0.22));
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 24px 42px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 34px rgba(245, 218, 136, 0.42));
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+.animate-candle-flicker {
+  animation: candle-flicker 1.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-smoke-1 {
+  animation: smoke-rise 2.2s ease-out forwards;
+}
+
+.animate-smoke-2 {
+  animation: smoke-rise 2.6s ease-out 0.18s forwards;
+}
+
+.animate-smoke-3 {
+  animation: smoke-rise 2.9s ease-out 0.35s forwards;
+}
+
+.animate-knife-bob {
+  animation: knife-bob 1.6s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: ken-burns 4.4s ease-out forwards;
+}
+
+.ken-burns-paused {
+  animation-play-state: paused !important;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2.8s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle-star var(--twinkle-duration, 3.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+.animate-bokeh {
+  animation: bokeh-drift var(--bokeh-duration, 9s) ease-in-out var(--bokeh-delay, 0s) infinite;
+}
+
+.animate-balloon {
+  animation: balloon-rise var(--balloon-duration, 22s) linear var(--balloon-delay, 0s) infinite;
+}
+
+.animate-confetti-float {
+  animation: confetti-float var(--confetti-duration, 16s) linear var(--confetti-delay, 0s) infinite;
+}
+
+.animate-bulb {
+  animation: bulb-glow var(--bulb-duration, 2.8s) ease-in-out var(--bulb-delay, 0s) infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 5.5s ease-in-out infinite;
+}
+
+.animate-gift-breathe {
+  animation: gift-breathe 3.2s ease-in-out infinite;
+}
+
+.glass-card {
+  background: linear-gradient(155deg, rgba(25, 20, 32, 0.82) 0%, rgba(13, 10, 18, 0.9) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(246, 222, 158, 0.14);
+}
+
+.gold-shimmer-btn {
+  background: linear-gradient(135deg, #d4af37 0%, #f3d78a 48%, #c79c28 100%);
+  color: #141009;
+  box-shadow:
+    0 8px 30px rgba(212, 175, 55, 0.3),
+    inset 0 1px 0 rgba(255, 250, 232, 0.6);
+}
+
+.gold-shimmer-btn:hover {
+  background: linear-gradient(135deg, #dfbb46 0%, #fae29c 50%, #d4af37 100%);
+  box-shadow:
+    0 12px 36px rgba(212, 175, 55, 0.42),
+    inset 0 1px 0 rgba(255, 252, 240, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-candle-flicker,
+  .animate-knife-bob,
+  .animate-ken-burns,
+  .animate-float-gentle,
+  .animate-pulse-glow,
+  .animate-twinkle,
+  .animate-bokeh,
+  .animate-balloon,
+  .animate-confetti-float,
+  .animate-bulb,
+  .animate-shimmer-sweep,
+  .animate-gift-breathe {
+    animation: none !important;
+  }
+}
