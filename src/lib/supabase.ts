@@ -61,52 +61,23 @@ function sanitizeSlug(slug: string): string {
   );
 }
 
-function sanitizeFileName(name: string): string {
-  const trimmed = name.trim();
-  const lastDot = trimmed.lastIndexOf('.');
-  const rawBase = lastDot > 0 ? trimmed.slice(0, lastDot) : trimmed;
-  const rawExt = lastDot > 0 ? trimmed.slice(lastDot + 1) : '';
-
-  const safeBase = rawBase
-    .normalize('NFKD')
-    .replace(/[^\x20-\x7E]/g, '-')
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^[-_]+|[-_]+$/g, '')
-    .slice(0, 48);
-
-  const safeExt = rawExt
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '')
-    .slice(0, 10);
-
-  const randomToken = Math.random().toString(36).slice(2, 8);
-  const timestampPart = `${Date.now()}-${randomToken}`;
-  const basePart = safeBase || 'media';
-
-  return safeExt ? `${timestampPart}-${basePart}.${safeExt}` : `${timestampPart}-${basePart}`;
-}
-
 export async function uploadMediaFile(slug: string, file: File): Promise<string> {
   const safeSlug = sanitizeSlug(slug);
-  const safeFileName = sanitizeFileName(file.name);
-  const safeContentType =
+  const rawExt = file.name.includes('.') ? file.name.split('.').pop() : '';
+  const ext = rawExt?.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
+  const cleanName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const safeType =
     (file.type || 'application/octet-stream').replace(/[^\x20-\x7E]/g, '') ||
     'application/octet-stream';
 
-  const sanitizedFile = new File([file], safeFileName, {
-    type: safeContentType,
-    lastModified: file.lastModified,
-  });
-
-  const path = `${safeSlug}/${safeFileName}`;
+  const cleanFile = new File([file], cleanName, { type: safeType });
+  const path = `${safeSlug}/${cleanFile.name}`;
 
   const { error: uploadError } = await supabase.storage
     .from(MEDIA_BUCKET)
-    .upload(path, sanitizedFile, {
+    .upload(path, cleanFile, {
       cacheControl: '3600',
-      contentType: safeContentType,
+      contentType: safeType,
       upsert: true,
     });
 
