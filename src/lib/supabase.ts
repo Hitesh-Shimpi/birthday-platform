@@ -50,22 +50,63 @@ export async function fetchCelebrationById(slug: string): Promise<CelebrationRec
   };
 }
 
+function sanitizeSlug(slug: string): string {
+  return (
+    slug
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^[-_]+|[-_]+$/g, '') || 'celebration'
+  );
+}
+
 function sanitizeFileName(name: string): string {
-  return name
-    .trim()
+  const trimmed = name.trim();
+  const lastDot = trimmed.lastIndexOf('.');
+  const rawBase = lastDot > 0 ? trimmed.slice(0, lastDot) : trimmed;
+  const rawExt = lastDot > 0 ? trimmed.slice(lastDot + 1) : '';
+
+  const safeBase = rawBase
+    .normalize('NFKD')
+    .replace(/[^\x20-\x7E]/g, '-')
     .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[-_]+|[-_]+$/g, '')
+    .slice(0, 48);
+
+  const safeExt = rawExt
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 10);
+
+  const randomToken = Math.random().toString(36).slice(2, 8);
+  const timestampPart = `${Date.now()}-${randomToken}`;
+  const basePart = safeBase || 'media';
+
+  return safeExt ? `${timestampPart}-${basePart}.${safeExt}` : `${timestampPart}-${basePart}`;
 }
 
 export async function uploadMediaFile(slug: string, file: File): Promise<string> {
-  const cleanName = sanitizeFileName(file.name) || 'asset';
-  const path = `${slug}/${Date.now()}-${cleanName}`;
+  const safeSlug = sanitizeSlug(slug);
+  const safeFileName = sanitizeFileName(file.name);
+  const safeContentType =
+    (file.type || 'application/octet-stream').replace(/[^\x20-\x7E]/g, '') ||
+    'application/octet-stream';
+
+  const sanitizedFile = new File([file], safeFileName, {
+    type: safeContentType,
+    lastModified: file.lastModified,
+  });
+
+  const path = `${safeSlug}/${safeFileName}`;
 
   const { error: uploadError } = await supabase.storage
     .from(MEDIA_BUCKET)
-    .upload(path, file, {
+    .upload(path, sanitizedFile, {
       cacheControl: '3600',
+      contentType: safeContentType,
       upsert: true,
     });
 
