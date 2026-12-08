@@ -9,7 +9,7 @@ interface StageMemoriesProps {
   onOpenCustomize: () => void;
 }
 
-const SLIDE_DURATION_MS = 4000;
+const SLIDE_DURATION_MS = 7000;
 
 export const StageMemories: React.FC<StageMemoriesProps> = ({
   config,
@@ -36,7 +36,7 @@ export const StageMemories: React.FC<StageMemoriesProps> = ({
     setProgress(0);
   }, [config.slides]);
 
-  // Smooth 4-second auto-advance loop synced with Pause/Play state
+  // Smooth 7-second auto-advance loop synced with Pause/Play state
   useEffect(() => {
     if (!isPlaying || totalSlides === 0) {
       lastFrameRef.current = null;
@@ -190,7 +190,7 @@ export const StageMemories: React.FC<StageMemoriesProps> = ({
                     <div
                       key={`${slide.id}-${slide.src}`}
                       aria-hidden={!isActive}
-                      className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                      className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
                         isActive
                           ? 'opacity-100 z-[2]'
                           : isPrevious
