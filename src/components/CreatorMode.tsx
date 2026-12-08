@@ -400,24 +400,12 @@ export const CreatorMode: React.FC<CreatorModeProps> = ({
                 />
               </div>
 
-              {/* Photos Uploader (up to 8 photos with thumbnail previews) */}
+              {/* Unified Photo Uploader (single Upload button + preview grid up to 8 photos) */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#d4af37] flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4" aria-hidden="true" />
-                    <span>Photos ({photos.length} / {MAX_PHOTOS})</span>
-                  </label>
-                  {photos.length > 0 && photos.length < MAX_PHOTOS && (
-                    <button
-                      type="button"
-                      onClick={() => photoInputRef.current?.click()}
-                      disabled={isSubmitting}
-                      className="text-xs font-medium text-[#e9d5a1] hover:text-white underline underline-offset-4 cursor-pointer"
-                    >
-                      Add More Photos
-                    </button>
-                  )}
-                </div>
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#d4af37] flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                  <span>Photos ({photos.length} / {MAX_PHOTOS})</span>
+                </label>
 
                 <input
                   ref={photoInputRef}
@@ -432,18 +420,24 @@ export const CreatorMode: React.FC<CreatorModeProps> = ({
                   }}
                 />
 
-                {photos.length === 0 ? (
+                {photos.length < MAX_PHOTOS && (
                   <button
                     type="button"
                     onClick={() => photoInputRef.current?.click()}
                     disabled={isSubmitting}
-                    className="w-full min-h-[96px] px-4 py-5 rounded-2xl border border-dashed border-[#d4af37]/40 bg-[#d4af37]/5 hover:bg-[#d4af37]/10 text-sm font-medium text-[#f3e3bd] flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full min-h-[76px] px-4 py-4 rounded-2xl border border-dashed border-[#d4af37]/40 bg-[#d4af37]/5 hover:bg-[#d4af37]/10 text-sm font-medium text-[#f3e3bd] flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
                   >
                     <Upload className="w-5 h-5 text-[#d4af37]" aria-hidden="true" />
-                    <span>Select up to {MAX_PHOTOS} Memory Photos</span>
+                    <span>
+                      {photos.length === 0
+                        ? `Upload Memory Photos (Up to ${MAX_PHOTOS})`
+                        : `Upload More Photos (${photos.length}/${MAX_PHOTOS})`}
+                    </span>
                   </button>
-                ) : (
-                  <div className="grid grid-cols-4 sm:grid-cols-4 gap-2.5">
+                )}
+
+                {photos.length > 0 && (
+                  <div className="grid grid-cols-4 gap-2.5">
                     {photos.map((photo, index) => (
                       <div
                         key={photo.id}
@@ -465,18 +459,6 @@ export const CreatorMode: React.FC<CreatorModeProps> = ({
                         </button>
                       </div>
                     ))}
-                    {photos.length < MAX_PHOTOS && (
-                      <button
-                        type="button"
-                        onClick={() => photoInputRef.current?.click()}
-                        disabled={isSubmitting}
-                        aria-label="Add more photos"
-                        className="aspect-square rounded-xl border border-dashed border-[#d4af37]/35 bg-[#d4af37]/5 hover:bg-[#d4af37]/12 flex flex-col items-center justify-center gap-1 text-xs text-[#e9d5a1] transition-colors cursor-pointer"
-                      >
-                        <Upload className="w-4 h-4 text-[#d4af37]" aria-hidden="true" />
-                        <span>Add</span>
-                      </button>
-                    )}
                   </div>
                 )}
               </div>

@@ -6,6 +6,7 @@ import { Music, Sparkles } from 'lucide-react';
 interface StageWelcomeProps {
   stage: 0 | 1;
   recipientName: string;
+  isReadOnly?: boolean;
   onOpenGiftBox: () => void;
   onRevealWelcome: () => void;
   onCelebrate: () => void;
@@ -24,6 +25,7 @@ const REVEAL_SPARKLES = [
 export const StageWelcome: React.FC<StageWelcomeProps> = ({
   stage,
   recipientName,
+  isReadOnly = false,
   onOpenGiftBox,
   onRevealWelcome,
   onCelebrate,
@@ -123,18 +125,20 @@ export const StageWelcome: React.FC<StageWelcomeProps> = ({
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="relative min-h-dvh w-full flex flex-col items-center justify-center px-5 py-16 sm:px-8 overflow-hidden"
     >
-      {/* Top-left corner trigger for Upload Custom Song & Photos */}
-      <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-30">
-        <button
-          type="button"
-          onClick={onOpenCustomize}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#15121d]/85 hover:bg-[#221c2e] border border-[#d4af37]/30 hover:border-[#d4af37]/55 backdrop-blur-md text-xs sm:text-sm font-medium text-[#e9d5a1] flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap shadow-lg shadow-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
-        >
-          <Music className="w-4 h-4 text-[#d4af37] shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">Upload Custom Song &amp; Photos</span>
-          <span className="sm:hidden">Custom Song &amp; Photos</span>
-        </button>
-      </div>
+      {/* Top-left corner trigger for Upload Custom Song & Photos (hidden in read-only published mode) */}
+      {!isReadOnly && (
+        <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-30">
+          <button
+            type="button"
+            onClick={onOpenCustomize}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#15121d]/85 hover:bg-[#221c2e] border border-[#d4af37]/30 hover:border-[#d4af37]/55 backdrop-blur-md text-xs sm:text-sm font-medium text-[#e9d5a1] flex items-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap shadow-lg shadow-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+          >
+            <Music className="w-4 h-4 text-[#d4af37] shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Upload Custom Song &amp; Photos</span>
+            <span className="sm:hidden">Custom Song &amp; Photos</span>
+          </button>
+        </div>
+      )}
 
       {/* STAGE 0: Gift Box Cover & Popping Wrap Layer */}
       {showBoxLayer && (

@@ -5,6 +5,7 @@ import type { BirthdayConfig } from '../config/birthdayConfig';
 
 interface StageMemoriesProps {
   config: BirthdayConfig;
+  isReadOnly?: boolean;
   onReplay: () => void;
   onOpenCustomize: () => void;
 }
@@ -13,6 +14,7 @@ const SLIDE_DURATION_MS = 7000;
 
 export const StageMemories: React.FC<StageMemoriesProps> = ({
   config,
+  isReadOnly = false,
   onReplay,
   onOpenCustomize,
 }) => {
@@ -100,18 +102,20 @@ export const StageMemories: React.FC<StageMemoriesProps> = ({
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative min-h-dvh w-full max-w-2xl mx-auto px-4 pt-16 pb-12 sm:px-8 flex flex-col items-center justify-center"
     >
-      {/* Top-left Upload Custom Song & Photos button */}
-      <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-30">
-        <button
-          type="button"
-          onClick={onOpenCustomize}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#15121d]/85 hover:bg-[#221c2e] border border-[#d4af37]/30 hover:border-[#d4af37]/55 backdrop-blur-md text-xs sm:text-sm font-medium text-[#e9d5a1] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shadow-lg shadow-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
-        >
-          <Upload className="w-4 h-4 text-[#d4af37] shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">Upload Custom Song &amp; Photos</span>
-          <span className="sm:hidden">Custom Photos</span>
-        </button>
-      </div>
+      {/* Top-left Upload Custom Song & Photos button (hidden in read-only published mode) */}
+      {!isReadOnly && (
+        <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-30">
+          <button
+            type="button"
+            onClick={onOpenCustomize}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#15121d]/85 hover:bg-[#221c2e] border border-[#d4af37]/30 hover:border-[#d4af37]/55 backdrop-blur-md text-xs sm:text-sm font-medium text-[#e9d5a1] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shadow-lg shadow-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+          >
+            <Upload className="w-4 h-4 text-[#d4af37] shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Upload Custom Song &amp; Photos</span>
+            <span className="sm:hidden">Custom Photos</span>
+          </button>
+        </div>
+      )}
 
       {/* Centered Section Title */}
       <div className="text-center mb-5 sm:mb-6">
@@ -136,15 +140,19 @@ export const StageMemories: React.FC<StageMemoriesProps> = ({
                   No Photos Added Yet
                 </p>
                 <p className="text-xs sm:text-sm text-[#bfb19b] max-w-[240px] mb-5">
-                  Upload photos using the button below to view your slideshow.
+                  {isReadOnly
+                    ? 'No photos were included in this celebration.'
+                    : 'Upload photos using the button below to view your slideshow.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={onOpenCustomize}
-                  className="gold-shimmer-btn min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
-                >
-                  Upload Photos
-                </button>
+                {!isReadOnly && (
+                  <button
+                    type="button"
+                    onClick={onOpenCustomize}
+                    className="gold-shimmer-btn min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  >
+                    Upload Photos
+                  </button>
+                )}
               </div>
             ) : (
               <>

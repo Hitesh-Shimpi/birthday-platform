@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { DEFAULT_BIRTHDAY_CONFIG, type BirthdayConfig } from './config/birthdayConfig';
 import { fetchCelebrationById } from './lib/supabase';
 import { SynthMelodyFallback } from './utils/audioPlayer';
@@ -20,11 +20,12 @@ function parseUrlParams(): { mode: AppMode; slug: string | null } {
     return { mode: 'celebrate', slug: null };
   }
   const params = new URLSearchParams(window.location.search);
+  const hasId = params.has('id');
   const createFlag = params.get('create') === 'true';
   const idSlug = params.get('id')?.trim() || null;
 
-  if (createFlag) {
-    return { mode: 'create', slug: idSlug };
+  if (createFlag && !hasId) {
+    return { mode: 'create', slug: null };
   }
   return { mode: 'celebrate', slug: idSlug };
 }
@@ -47,6 +48,9 @@ export default function App() {
   const [customCakeSongName, setCustomCakeSongName] = useState<string | null>(null);
   const [customMemoriesSongName, setCustomMemoriesSongName] = useState<string | null>(null);
   const [customPhotoNames, setCustomPhotoNames] = useState<Record<number, string>>({});
+  const [customCakeSongFile, setCustomCakeSongFile] = useState<File | null>(null);
+  const [customMemoriesSongFile, setCustomMemoriesSongFile] = useState<File | null>(null);
+  const [customPhotoFiles, setCustomPhotoFiles] = useState<Record<number, File>>({});
   const [celebrationRunId, setCelebrationRunId] = useState(0);
   const [isBoxRevealBoosting, setIsBoxRevealBoosting] = useState(false);
   const [isCakeCutBoosting, setIsCakeCutBoosting] = useState(false);
@@ -58,6 +62,7 @@ export default function App() {
   const createdObjectUrlsRef = useRef<string[]>([]);
   const preloadedImagesRef = useRef<HTMLImageElement[]>([]);
   const boxBoostTimerRef = useRef<number | null>(null);
+  const nextSlideIdRef = useRef<number>(1);
 
   if (!synthFallbackRef.current) {
     synthFallbackRef.current = new SynthMelodyFallback();
@@ -223,15 +228,6 @@ export default function App() {
     const nextUrl = `${window.location.pathname}${nextSearch}`;
     window.history.pushState({}, '', nextUrl);
   }, []);
-
-  const handleOpenCreatorMode = useCallback(() => {
-    stopAllAudio();
-    setIsBoxRevealBoosting(false);
-    setIsCakeCutBoosting(false);
-    setMode('create');
-    navigateUrl('?create=true');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [navigateUrl, stopAllAudio]);
 
   const handleBackToCelebration = useCallback(() => {
     setMode('celebrate');
@@ -418,6 +414,7 @@ export default function App() {
     const objectUrl = URL.createObjectURL(file);
     createdObjectUrlsRef.current.push(objectUrl);
     setCustomCakeSongName(file.name);
+    setCustomCakeSongFile(file);
     track1Ref.current?.pause();
     track1Ref.current = new Audio(objectUrl);
     track1Ref.current.loop = true;
@@ -428,45 +425,58 @@ export default function App() {
     const objectUrl = URL.createObjectURL(file);
     createdObjectUrlsRef.current.push(objectUrl);
     setCustomMemoriesSongName(file.name);
+    setCustomMemoriesSongFile(file);
     track2Ref.current?.pause();
     track2Ref.current = new Audio(objectUrl);
     track2Ref.current.loop = true;
     setConfig((prev) => ({ ...prev, memoriesMusicSrc: objectUrl }));
   }, []);
 
-  const handleUploadSinglePhoto = useCallback((slideId: number, file: File) => {
-    const objectUrl = URL.createObjectURL(file);
-    createdObjectUrlsRef.current.push(objectUrl);
-    setCustomPhotoNames((prev) => ({ ...prev, [slideId]: file.name }));
+  const handleUploadBatchPhotos = useCallback(
+    (files: FileList) => {
+      const remaining = Math.max(0, 8 - config.slides.length);
+      const picked = Array.from(files).slice(0, remaining);
+      if (picked.length === 0) return;
+
+      const addedNames: Record<number, string> = {};
+      const addedFiles: Record<number, File> = {};
+      const addedSlides = picked.map((file) => {
+        const url = URL.createObjectURL(file);
+        createdObjectUrlsRef.current.push(url);
+        const id = nextSlideIdRef.current++;
+        addedNames[id] = file.name;
+        addedFiles[id] = file;
+        return {
+          id,
+          src: url,
+        };
+      });
+
+      setCustomPhotoNames((prev) => ({ ...prev, ...addedNames }));
+      setCustomPhotoFiles((prev) => ({ ...prev, ...addedFiles }));
+      setConfig((prev) => ({
+        ...prev,
+        slides: [...prev.slides, ...addedSlides].slice(0, 8),
+      }));
+    },
+    [config.slides.length]
+  );
+
+  const handleRemovePhoto = useCallback((slideId: number) => {
     setConfig((prev) => ({
       ...prev,
-      slides: prev.slides.map((slide) =>
-        slide.id === slideId ? { ...slide, src: objectUrl } : slide
-      ),
+      slides: prev.slides.filter((slide) => slide.id !== slideId),
     }));
-  }, []);
-
-  const handleUploadBatchPhotos = useCallback((files: FileList) => {
-    const picked = Array.from(files).slice(0, 8);
-    if (picked.length === 0) return;
-
-    const newNames: Record<number, string> = {};
-    const nextSlides = picked.map((file, idx) => {
-      const url = URL.createObjectURL(file);
-      createdObjectUrlsRef.current.push(url);
-      const id = idx + 1;
-      newNames[id] = file.name;
-      return {
-        id,
-        src: url,
-      };
+    setCustomPhotoNames((prev) => {
+      const next = { ...prev };
+      delete next[slideId];
+      return next;
     });
-
-    setCustomPhotoNames(newNames);
-    setConfig((prev) => ({
-      ...prev,
-      slides: nextSlides,
-    }));
+    setCustomPhotoFiles((prev) => {
+      const next = { ...prev };
+      delete next[slideId];
+      return next;
+    });
   }, []);
 
   const handleUpdateText = useCallback(
@@ -479,7 +489,10 @@ export default function App() {
   const handleResetCustomAssets = useCallback(() => {
     setCustomCakeSongName(null);
     setCustomMemoriesSongName(null);
+    setCustomCakeSongFile(null);
+    setCustomMemoriesSongFile(null);
     setCustomPhotoNames({});
+    setCustomPhotoFiles({});
     track1Ref.current?.pause();
     track1Ref.current = null;
     track2Ref.current?.pause();
@@ -487,8 +500,21 @@ export default function App() {
     setConfig(DEFAULT_BIRTHDAY_CONFIG);
   }, []);
 
+  const handlePublishedFromModal = useCallback(
+    (publishedSlug: string) => {
+      setIsCustomizeOpen(false);
+      handlePreviewCreatedCelebration(publishedSlug);
+    },
+    [handlePreviewCreatedCelebration]
+  );
+
   const celebrationBoost =
     mode === 'celebrate' && (isBoxRevealBoosting || isCakeCutBoosting || stage === 4);
+
+  const hasIdParam =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).has('id');
+  const isPublishedView = mode === 'celebrate' && (Boolean(activeSlug) || hasIdParam);
 
   return (
     <main className="relative min-h-dvh w-full bg-[#09070d] text-[#f5efe6] overflow-x-hidden">
@@ -514,21 +540,6 @@ export default function App() {
           </motion.button>
         )}
       </AnimatePresence>
-
-      {/* Subtle Tiny "+" Button in Bottom-Right Corner (Default Demo Homepage Only, Hidden When ?id= Is Present) */}
-      {mode === 'celebrate' &&
-        !activeSlug &&
-        !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('id')) && (
-          <button
-            type="button"
-            onClick={handleOpenCreatorMode}
-            aria-label="Create New Wish"
-            title="Create New Wish"
-            className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 w-10 h-10 rounded-full bg-[#15121d]/75 hover:bg-[#241e31] border border-[#d4af37]/25 hover:border-[#d4af37]/60 backdrop-blur-md text-[#e9d5a1]/75 hover:text-[#f7e2a0] flex items-center justify-center shadow-md shadow-black/40 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
-        )}
 
       {/* Active Mode / Stage Content */}
       <div className="relative z-10">
@@ -584,13 +595,6 @@ export default function App() {
                   >
                     Open Demo
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleOpenCreatorMode}
-                    className="gold-shimmer-btn min-h-[44px] flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer"
-                  >
-                    Create a Page ✨
-                  </button>
                 </div>
               </div>
             </motion.section>
@@ -605,6 +609,7 @@ export default function App() {
                 key={`welcome-${celebrationRunId}`}
                 stage={stage}
                 recipientName={config.recipientName || 'Friend'}
+                isReadOnly={isPublishedView}
                 onOpenGiftBox={handleOpenGiftBox}
                 onRevealWelcome={handleRevealWelcome}
                 onCelebrate={handleStartCelebration}
@@ -635,6 +640,7 @@ export default function App() {
             <StageMemories
               key={`memories-${celebrationRunId}`}
               config={config}
+              isReadOnly={isPublishedView}
               onReplay={handleReplay}
               onOpenCustomize={() => setIsCustomizeOpen(true)}
             />
@@ -642,21 +648,27 @@ export default function App() {
         </AnimatePresence>
       </div>
 
-      {/* Custom Songs, Photos & Text Modal */}
-      <CustomAssetsModal
-        isOpen={isCustomizeOpen}
-        onClose={() => setIsCustomizeOpen(false)}
-        config={config}
-        customCakeSongName={customCakeSongName}
-        customMemoriesSongName={customMemoriesSongName}
-        customPhotoNames={customPhotoNames}
-        onUploadCakeSong={handleUploadCakeSong}
-        onUploadMemoriesSong={handleUploadMemoriesSong}
-        onUploadSinglePhoto={handleUploadSinglePhoto}
-        onUploadBatchPhotos={handleUploadBatchPhotos}
-        onUpdateText={handleUpdateText}
-        onResetCustomAssets={handleResetCustomAssets}
-      />
+      {/* Custom Songs, Photos & Text Modal (only available in non-published demo mode) */}
+      {!isPublishedView && (
+        <CustomAssetsModal
+          isOpen={isCustomizeOpen}
+          onClose={() => setIsCustomizeOpen(false)}
+          config={config}
+          customCakeSongName={customCakeSongName}
+          customMemoriesSongName={customMemoriesSongName}
+          customPhotoNames={customPhotoNames}
+          customCakeSongFile={customCakeSongFile}
+          customMemoriesSongFile={customMemoriesSongFile}
+          customPhotoFiles={customPhotoFiles}
+          onUploadCakeSong={handleUploadCakeSong}
+          onUploadMemoriesSong={handleUploadMemoriesSong}
+          onUploadBatchPhotos={handleUploadBatchPhotos}
+          onRemovePhoto={handleRemovePhoto}
+          onUpdateText={handleUpdateText}
+          onResetCustomAssets={handleResetCustomAssets}
+          onPublishedCelebration={handlePublishedFromModal}
+        />
+      )}
     </main>
   );
 }
